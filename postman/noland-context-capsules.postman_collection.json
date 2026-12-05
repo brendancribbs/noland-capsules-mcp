@@ -1,0 +1,523 @@
+{
+  "info": {
+    "name": "Noland Context Capsules",
+    "description": "Search, preview and download free samples of Noland Context Capsules: dated, checksummed reference datasets for AI agents and developers. Every request here is read only and free, and needs no API key. Capsule data is reference data, not legal, tax, or compliance advice.\n\nOrders, prepaid credits and Stripe webhooks are in the OpenAPI spec but are not in this collection, because they start real payments.\n\nGenerated from https://capsules.nolandsoftwarellc.com/openapi.json (API version 0.4.0). Source: https://github.com/brendancribbs/noland-capsules-mcp. Store: https://capsules.nolandsoftwarellc.com",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "REST API",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ok is true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "description": "Process is up. capsules is a count, not a quality claim."
+          }
+        },
+        {
+          "name": "Search capsules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has results\", () => pm.expect(body.results).to.be.an(\"array\").that.is.not.empty);",
+                  "pm.test(\"Free flagship is listed\", () => pm.expect(body.results.map(r => r.id)).to.include(pm.collectionVariables.get(\"freeCapsuleId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/search?q=gpu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "gpu"
+                }
+              ]
+            },
+            "description": "Summaries with price_cents, listing, verification, for_sale, commercial_ready, valid_until, expired."
+          }
+        },
+        {
+          "name": "Search capsules by tag",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Only free samples\", () => pm.response.json().results.forEach(r => pm.expect(r.price_cents).to.eql(0)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/search?tag=sample",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "tag",
+                  "value": "sample"
+                }
+              ]
+            },
+            "description": "Filter by tag. The tag sample returns the free capsules."
+          }
+        },
+        {
+          "name": "Get capsule (free)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has checksum and manifest\", () => { pm.expect(body.checksum).to.match(/^[a-f0-9]{64}$/); pm.expect(body.manifest).to.be.an(\"object\"); });",
+                  "pm.test(\"Is a free sample\", () => pm.expect(body.price_cents).to.eql(0));",
+                  "pm.collectionVariables.set(\"freeChecksum\", body.checksum);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/capsules/{{freeCapsuleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "capsules",
+                "{{freeCapsuleId}}"
+              ],
+              "query": []
+            },
+            "description": "Summary plus manifest (license, provenance, preview), disclaimer, and legal links. No zip path. Always includes usage_metrics {paid_orders, completed_downloads, refunds, disputes, clean_order_rate, repeat_buyers}, measured by the server from real settled orders (paid, refunded, disputed; internal tests excluded). A download counts once per order. clean_order_rate = (paid_orders - refunds - disputes) / paid_orders, null with no orders. repeat_buyers = prepaid-credit accounts with two or more settled purchases in the store that include this capsule (Checkout buyers are anonymous and not counted). verified_buyer_feedback appears beside it once a report exists."
+          }
+        },
+        {
+          "name": "Download free sample (zip)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a zip\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"zip\"));",
+                  "pm.test(\"Has X-Capsule-Sha256\", () => pm.expect(pm.response.headers.get(\"X-Capsule-Sha256\")).to.match(/^[a-f0-9]{64}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/capsules/{{freeCapsuleId}}/sample",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "capsules",
+                "{{freeCapsuleId}}",
+                "sample"
+              ],
+              "query": []
+            },
+            "description": "Zip bytes for a source-checked sample. Header X-Capsule-Sha256. No bearer token."
+          }
+        },
+        {
+          "name": "Check rows (free capsule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has counts and results\", () => { pm.expect(body.counts).to.be.an(\"object\"); pm.expect(body.results).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/capsules/{{freeCapsuleId}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "capsules",
+                "{{freeCapsuleId}}",
+                "check"
+              ],
+              "query": []
+            },
+            "description": "Read-only row check for capsules on capsule standard 1.1 (manifest capsule_standard \"capsule-standard-1.1\"; every row carries check_method, value_checked_at and unverified_fields). Applies the same caller rules as the capsule's own reference_guard.assess(): max_age_days, required_fields, require_value_compared (true or \"strict\"), as_of and use_mode. Send row_ids (published rows) or records (your copies; they must equal the published row to be ok). Each result is a status (ok, needs_refresh or insufficient_evidence), sorted reasons and the published row's check_method, value_checked_at, verified_at and unverified_fields. Row values are never returned. Paid capsules need order_id plus download_token of a paid, non-refunded order for that capsule (body, Authorization: Bearer or X-Download-Token), so the check cannot be used to read or guess paid values. Same rate limit class as search. The MCP tool check_capsule_rows does the same.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"row_ids\": [\n    \"GP00001\",\n    \"ML00001\"\n  ],\n  \"max_age_days\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MCP read only (JSON-RPC)",
+      "item": [
+        {
+          "name": "Initialize",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Server name\", () => pm.expect(body.result.serverInfo.name).to.eql(\"noland-context-capsules\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mcp/readonly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mcp",
+                "readonly"
+              ],
+              "query": []
+            },
+            "description": "Start an MCP session with the read only server.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-03-26\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"postman\",\n      \"version\": \"1.0\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has search tool\", () => pm.expect(body.result.tools.map(t => t.name)).to.include(\"search_capsules\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mcp/readonly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mcp",
+                "readonly"
+              ],
+              "query": []
+            },
+            "description": "Lists search_capsules, preview_capsule and download_free_sample.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Call search_capsules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Tool returned content\", () => pm.expect(body.result.content[0].type).to.eql(\"text\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mcp/readonly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mcp",
+                "readonly"
+              ],
+              "query": []
+            },
+            "description": "Search the catalog through MCP.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"search_capsules\",\n    \"arguments\": {\n      \"query\": \"gpu\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Call preview_capsule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Preview names the capsule\", () => pm.expect(body.result.content[0].text).to.include(pm.collectionVariables.get(\"freeCapsuleId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mcp/readonly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mcp",
+                "readonly"
+              ],
+              "query": []
+            },
+            "description": "Preview a free capsule: schema, provenance, verification.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"preview_capsule\",\n    \"arguments\": {\n      \"id\": \"{{freeCapsuleId}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discovery",
+      "item": [
+        {
+          "name": "MCP discovery",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has streamable_http url\", () => pm.expect(pm.response.json().streamable_http.url).to.include(\"/mcp\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/.well-known/mcp.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "mcp.json"
+              ],
+              "query": []
+            },
+            "description": "Machine readable description of the MCP endpoints."
+          }
+        },
+        {
+          "name": "OpenAPI spec",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Is OpenAPI 3\", () => pm.expect(pm.response.json().openapi).to.match(/^3\\./));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/openapi.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "openapi.json"
+              ],
+              "query": []
+            },
+            "description": "The OpenAPI 3 document this collection was generated from."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://capsules.nolandsoftwarellc.com",
+      "type": "string"
+    },
+    {
+      "key": "freeCapsuleId",
+      "value": "live-llm-cloud-gpu-pricing-matrix",
+      "type": "string"
+    },
+    {
+      "key": "freeChecksum",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

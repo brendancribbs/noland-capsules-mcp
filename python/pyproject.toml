@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "noland-capsules"
+version = "1.0.0"
+description = "Zero config stdio MCP bridge for Noland Context Capsules: dated, checksummed reference data for AI agents."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = []
+authors = [{ name = "Noland Software LLC", email = "brendancribbs@nolandsoftwarellc.com" }]
+keywords = ["mcp", "model-context-protocol", "ai-agents", "reference-data", "rag"]
+
+[project.urls]
+Homepage = "https://capsules.nolandsoftwarellc.com"
+Repository = "https://github.com/brendancribbs/noland-capsules-mcp"
+
+[project.scripts]
+noland-capsules = "noland_capsules.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/noland_capsules"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+strict = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "BLE", "RUF"]

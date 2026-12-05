@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+*.tgz
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.env
+.npmrc
+.pypirc

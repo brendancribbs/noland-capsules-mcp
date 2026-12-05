@@ -1,0 +1,19 @@
+{
+  "name": "noland-capsules",
+  "version": "1.0.0",
+  "description": "Zero config stdio MCP bridge for Noland Context Capsules: dated, checksummed reference data for AI agents.",
+  "type": "module",
+  "bin": { "noland-capsules": "bin/noland-capsules.mjs" },
+  "files": ["bin", "src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "lint": "node --check bin/noland-capsules.mjs && node --check src/bridge.mjs && node --check src/core.mjs"
+  },
+  "keywords": ["mcp", "model-context-protocol", "ai-agents", "reference-data", "rag", "datasets"],
+  "license": "MIT",
+  "author": "Noland Software LLC <brendancribbs@nolandsoftwarellc.com>",
+  "homepage": "https://capsules.nolandsoftwarellc.com",
+  "repository": { "type": "git", "url": "git+https://github.com/brendancribbs/noland-capsules-mcp.git", "directory": "npm" },
+  "bugs": { "url": "https://github.com/brendancribbs/noland-capsules-mcp/issues" }
+}
