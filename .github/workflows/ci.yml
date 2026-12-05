@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   npm:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         node: [18, 20, 22]
@@ -26,7 +26,7 @@ jobs:
       - run: npm pack --dry-run
 
   python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ["3.9", "3.11", "3.13"]
@@ -46,7 +46,7 @@ jobs:
 
   live-e2e:
     # Talks to the live store, so a store outage can fail this job without a code bug.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [npm, python]
     steps:
       - uses: actions/checkout@v4

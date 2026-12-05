@@ -7,7 +7,7 @@
   "files": ["bin", "src", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --test",
     "lint": "node --check bin/noland-capsules.mjs && node --check src/bridge.mjs && node --check src/core.mjs"
   },
   "keywords": ["mcp", "model-context-protocol", "ai-agents", "reference-data", "rag", "datasets"],
